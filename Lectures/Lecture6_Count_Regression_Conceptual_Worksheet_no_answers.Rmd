@@ -1,0 +1,338 @@
+---
+title: "BIOS15 — Conceptual Worksheet 6"
+subtitle: "Count regression: Poisson, overdispersion, and negative-binomial models"
+author: ""
+date: ""
+output:
+  html_document:
+    toc: false
+    number_sections: false
+    df_print: kable
+---
+
+**Name:** ____________________________________  
+**Date:** ____________________________________
+
+**Goal.** Understand why count data need an appropriate error distribution, how the log link changes interpretation, and when overdispersion motivates a negative-binomial model.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+```
+
+## 1. What is special about count data?
+
+A field biologist records the number of caterpillars found on each plant.
+
+**a.** Possible observations:
+
+- ☐ Any real number
+- ☐ Whole numbers greater than or equal to zero
+- ☐ Only 0 and 1
+
+**b.** Why might Gaussian regression be awkward when expected counts are small?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**c.** The following plot shows Poisson distributions with different values of \(\lambda\).
+
+```{r poisson-shapes}
+k <- 0:20
+plot(k, dpois(k, lambda = 1), type = "b", pch = 16,
+     xlab = "Count, k", ylab = "Probability",
+     ylim = c(0, 0.4))
+lines(k, dpois(k, lambda = 4), type = "b", pch = 16, lty = 2)
+lines(k, dpois(k, lambda = 10), type = "b", pch = 16, lty = 3)
+legend("topright", legend = c(expression(lambda == 1),
+       expression(lambda == 4), expression(lambda == 10)),
+       lty = 1:3, pch = 16, bty = "n")
+```
+
+How does the Poisson distribution's shape change as \(\lambda\) increases?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**d.** What relationship does the Poisson distribution assume between mean and variance?
+
+________________________________________________________________________
+
+## 2. Revisit the GLM idea
+
+For a Poisson GLM:
+
+\[
+\eta = \beta_0 + \beta_1x
+\qquad\qquad
+\mu = \exp(\eta)
+\]
+
+**a.** What do \(\eta\) and \(\mu\) represent?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**b.** Why is the exponential inverse link useful for expected counts?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**c.** Can \(\mu\) be negative? __________
+
+Can an observed count be zero? __________
+
+Explain:
+
+________________________________________________________________________
+
+## 3. Linear on one scale, curved on another
+
+```{r link-response-scales}
+x <- seq(0, 10, length.out = 200)
+eta <- -1 + 0.25 * x
+mu <- exp(eta)
+
+par(mfrow = c(1, 2))
+plot(x, eta, type = "l", lwd = 2,
+     xlab = "x", ylab = "Log(expected count)",
+     main = "Link scale")
+plot(x, mu, type = "l", lwd = 2,
+     xlab = "x", ylab = "Expected count",
+     main = "Response scale")
+par(mfrow = c(1, 1))
+```
+
+**a.** On which scale is the relationship with \(x\) linear?
+
+________________________________________________________________________
+
+**b.** Why is it curved upward on the count scale when \(\beta_1 > 0\)?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**c.** Does \(\beta_1\) represent a constant additive increase in expected count?
+
+- ☐ Yes
+- ☐ No
+
+**d.** What kind of effect is constant instead?
+
+________________________________________________________________________
+
+## 4. From a log-scale slope to a biological effect
+
+Consider:
+
+\[
+\log(\mu)=0.4+0.20x
+\]
+
+**a.** A one-unit increase in \(x\) changes \(\log(\mu)\) by:
+
+Answer: ____________________
+
+**b.** \(\exp(0.20)\approx 1.22\). Translate this into a percentage change in expected count.
+
+Work / answer:
+
+________________________________________________________________________
+
+**c.** If the expected count is 5, what is it approximately one \(x\)-unit higher?
+
+Answer: ____________________
+
+**d.** If it starts at 50, how much does it increase? Why is the absolute increase different?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+## 5. Mean and variance: does Poisson fit the biology?
+
+The datasets below have similar means but different spreads.
+
+```{r compare-count-spreads}
+set.seed(18)
+dataset_A <- rpois(250, lambda = 5)
+dataset_B <- rnbinom(250, size = 1.5, mu = 5)
+
+par(mfrow = c(1, 2))
+hist(dataset_A, breaks = seq(-0.5, max(dataset_A) + 0.5, 1),
+     main = "Dataset A", xlab = "Count")
+hist(dataset_B, breaks = seq(-0.5, max(dataset_B) + 0.5, 1),
+     main = "Dataset B", xlab = "Count")
+par(mfrow = c(1, 1))
+```
+
+**a.** Which dataset looks more Poisson-like?
+
+Answer: ____________________
+
+**b.** Which dataset shows overdispersion?
+
+Answer: ____________________
+
+**c.** In your own words, what is overdispersion?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**d.** Give one biological reason why counts might be overdispersed.
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+## 6. Diagnosing overdispersion from a fitted model
+
+Consider the following model summaries:
+
+| Model | Residual deviance | Residual df |
+|:---|---:|---:|
+| A | 102 | 98 |
+| B | 410 | 98 |
+
+**a.** Which model shows serious overdispersion?
+
+Answer: ____________________
+
+**b.** Why compare residual deviance with residual degrees of freedom?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**c.** What problem can arise if strong overdispersion is ignored?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+## 7. Why negative binomial?
+
+A negative-binomial model keeps a log link but allows variance to increase more rapidly than the mean.
+
+**a.** Which can remain similar when switching from Poisson to negative-binomial regression?
+
+- ☐ Slope interpretation
+- ☐ Assumed mean–variance relationship
+
+**b.** What extra flexibility does the negative-binomial distribution provide?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**c.** Does having many zeros automatically guarantee that a negative-binomial model is adequate? Explain.
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**d.** Write the main difference between the Poisson and negative-binomial mean–variance assumptions.
+
+________________________________________________________________________
+
+## 8. Turn count-model output into biology
+
+A count regression of pollinator visits on floral resources gives:
+
+\[
+\hat{\beta}_{resource}=0.18
+\]
+
+on the log scale.
+
+**a.** \(\exp(0.18)\approx 1.20\). What does this mean biologically?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**b.** Why is saying “visits increased by 0.18” misleading?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**c.** Predicted visits are 3 at \(x=2\) and 9 at \(x=8\). Write a concise biological Results sentence.
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+## Exit ticket
+
+Complete the sentence:
+
+**I would prefer a negative-binomial model over a Poisson model when...**
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+---
+
+## Optional R practice: bee abundance dataset
+
+The course dataset `Eulaema.csv` contains counts of *Eulaema nigrita* and environmental/sampling predictors.
+
+```{r bee-data-practice, eval=FALSE}
+dat <- read.csv("Eulaema.csv")
+
+names(dat)
+head(dat)
+
+# Fit the starting Poisson model shown in the lecture
+m_pois <- glm(
+  Eulaema_nigrita ~ effort + altitude + MAT,
+  family = "poisson",
+  data = dat
+)
+
+summary(m_pois)
+
+# Compare residual deviance with residual degrees of freedom
+deviance(m_pois) / df.residual(m_pois)
+
+# Fit a negative-binomial model for comparison
+library(MASS)
+
+m_nb <- glm.nb(
+  Eulaema_nigrita ~ effort + altitude + MAT,
+  data = dat
+)
+
+summary(m_nb)
+```
+
+**Practice questions**
+
+1. What is the response variable, and why is a count model appropriate?
+
+   ______________________________________________________________________
+
+2. What does the Poisson model assume about the mean and variance?
+
+   ______________________________________________________________________
+
+3. Does the residual deviance suggest possible overdispersion?
+
+   ______________________________________________________________________
+
+4. How would you interpret the coefficient for `MAT` after exponentiating it?
+
+   ______________________________________________________________________
+
+5. What changes when you fit the negative-binomial model?
+
+   ______________________________________________________________________

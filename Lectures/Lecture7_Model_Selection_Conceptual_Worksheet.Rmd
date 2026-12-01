@@ -1,0 +1,353 @@
+---
+title: "BIOS15 — Conceptual Worksheet 7"
+subtitle: "Model selection: comparing useful simplifications"
+author: ""
+date: ""
+output:
+  html_document:
+    toc: false
+    number_sections: false
+---
+
+**Name:** ____________________________________  
+**Date:** ____________________________________
+
+**Goal.** Decide when model selection is appropriate, understand how AIC trades fit against complexity, and interpret relative support without treating the top model as absolute truth.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+## 1. Do we need model selection?
+
+| Study | Situation |
+|:--|:--|
+| A | An experiment was designed specifically to estimate temperature, nutrients, and their interaction on growth. |
+| B | A field survey measured 12 environmental variables, with several plausible biological explanations for abundance. |
+
+**a.** Which is more confirmatory? __________ Which is more exploratory? __________
+
+**b.** Why might automatically deleting an unsupported term from Study A undermine the biological question?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**c.** For Study B, what should come before computing AIC?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**d.** How does comparing biological hypotheses differ from searching until every P-value is below 0.05?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+## 2. Better fit is easy — useful simplicity is harder
+
+| Model | Predictors | \(k\) | Log likelihood |
+|:--|:--|--:|--:|
+| M1 | food | 2 | -128 |
+| M2 | food + vegetation | 3 | -121 |
+| M3 | food + vegetation + rainfall + altitude | 5 | -119 |
+
+**a.** Which model has the best raw fit? __________
+
+**b.** Why is that not enough to call it best?
+
+________________________________________________________________________
+
+**AIC equation**
+
+\[
+\mathrm{AIC}=-2\ln(\hat L)+2k
+\]
+
+**c.** What two competing quantities appear in this equation?
+
+________________________________________________________________________
+
+**d.** What must an added predictor accomplish to lower AIC?
+
+________________________________________________________________________
+
+**e.** Why does parsimony here not simply mean “choose the simplest model”?
+
+________________________________________________________________________
+
+## 3. Read an AIC table
+
+| Model | Biological hypothesis | AIC | \(\Delta\)AIC | Weight |
+|:--|:--|--:|--:|--:|
+| M1 | Resources + habitat | 312.4 | 0.0 | 0.56 |
+| M2 | Resources only | 313.6 | 1.2 | 0.31 |
+| M3 | Habitat only | 317.8 | 5.4 | 0.04 |
+| M4 | Null | 320.1 | 7.7 | 0.01 |
+
+**a.** Which model is highest ranked? __________
+
+**b.** Is M1 the only plausible model? Explain.
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**c.** What does \(\Delta\)AIC measure?
+
+________________________________________________________________________
+
+**d.** Interpret weights 0.56 and 0.31 as relative support within this candidate set.
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**e.** The null model has little support. What conclusion is reasonable, and what stronger claim would go too far?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+## 4. The candidate set matters
+
+A researcher says: “Model 2 is the true model because it has the lowest AIC.”
+
+**a.** Identify two problems with this statement.
+
+1. ___________________________________________________________________
+
+2. ___________________________________________________________________
+
+**b.** Can AIC discover an important hypothesis absent from all candidate models?
+
+- ☐ Yes
+- ☐ No
+
+**c.** Why should candidate models be biologically interpretable?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+## 5. Same data means same data
+
+M1 uses temperature and \(n=120\). M2 uses temperature + soil moisture, but missing moisture values leave \(n=95\).
+
+**a.** Are their AIC values directly comparable as fitted?
+
+- ☐ Yes
+- ☐ No
+
+**b.** Why not?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**c.** What should be done first?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+## 6. When should AICc replace AIC?
+
+\[
+\mathrm{AICc}=\mathrm{AIC}+\frac{2k(k+1)}{n-k-1}
+\]
+
+**a.** What happens to the extra penalty as \(k\) grows relative to \(n\)?
+
+________________________________________________________________________
+
+**b.** Why is this useful for smaller datasets?
+
+________________________________________________________________________
+
+**c.** Which more clearly calls for AICc?
+
+- ☐ \(n=1000,\ k=4\)
+- ☐ \(n=60,\ k=8\)
+
+**d.** The lecture gives the rule of thumb \(n/k<40\). What does this ratio represent?
+
+________________________________________________________________________
+
+## 7. AIC is not a substitute for thinking
+
+A student fits every possible combination of 15 predictors, ranks thousands of models, and reports the top model as the biological explanation.
+
+**a.** What has improved relative to backward selection by P-values?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**b.** What important problem remains?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**c.** How could the analysis be redesigned to be more scientifically informative?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+## 8. Turn model selection back into biology
+
+Three nesting-success hypotheses have Akaike weights 0.62 (food limitation), 0.30 (predation risk), and 0.08 (null).
+
+**a.** Summarize the support without claiming certainty.
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**b.** What should you examine next before writing the biological conclusion?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**c.** Why are parameter estimates still essential after model selection?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**Exit ticket.** The lowest-AIC model is useful because..., but it does not mean...
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+---
+
+# Optional R practice: build and interpret an AIC table
+
+## A. Reproduce the lecture's simulated example
+
+```{r lecture-example}
+set.seed(12)
+x1 <- rnorm(200, 10, 3)
+group <- as.factor(sample(c("A", "B"), 200, replace = TRUE))
+y <- 0.5 * x1 + rnorm(200, 0, 4)
+y[group == "A"] <- y[group == "A"] +
+  rnorm(length(y[group == "A"]), 2, 1)
+
+m1 <- lm(y ~ x1 * group)
+m2 <- lm(y ~ x1 + group)
+m3 <- lm(y ~ x1)
+m4 <- lm(y ~ group)
+m5 <- lm(y ~ 1)
+
+mlist <- list(m1, m2, m3, m4, m5)
+AICTab <- AIC(m1, m2, m3, m4, m5)
+AICTab$logLik <- unlist(lapply(mlist, logLik))
+AICTab <- AICTab[order(AICTab$AIC), ]
+AICTab$delta <- round(AICTab$AIC - min(AICTab$AIC), 2)
+lh <- exp(-0.5 * AICTab$delta)
+AICTab$weight <- round(lh / sum(lh), 2)
+
+AICTab
+```
+
+**Questions**
+
+1. Which model has the lowest AIC?
+
+   ______________________________________________________________________
+
+2. Which model has the highest Akaike weight?
+
+   ______________________________________________________________________
+
+3. Does the model with the best raw fit necessarily have the lowest AIC?
+
+   ______________________________________________________________________
+
+4. What do the weights tell you about support among these five candidate models?
+
+   ______________________________________________________________________
+
+## B. Model selection for the *Eulaema nigrita* dataset
+
+Return to the course dataset from the GLM exercise. Formulate competing biological hypotheses using available predictors and knowledge of the study species and study region. Include a null model.
+
+The candidate models below are examples only. Formulate and justify your own biologically meaningful set before interpreting the results.
+
+```{r eulaema-model-selection, eval=FALSE}
+dat <- read.csv("Eulaema.csv")
+
+# Use the same complete observations for every candidate model.
+vars <- c("Eulaema_nigrita", "effort", "altitude", "MAT",
+          "MAP", "Tseason", "Pseason", "forest.", "lu_het")
+dat_model <- na.omit(dat[, vars])
+
+# Example candidate models — adapt these to your hypotheses.
+m1 <- glm(Eulaema_nigrita ~ effort + forest.,
+          family = poisson, data = dat_model)
+
+m2 <- glm(Eulaema_nigrita ~ effort + MAT + MAP,
+          family = poisson, data = dat_model)
+
+m3 <- glm(Eulaema_nigrita ~ effort + forest. + lu_het,
+          family = poisson, data = dat_model)
+
+m_null <- glm(Eulaema_nigrita ~ 1,
+              family = poisson, data = dat_model)
+
+AIC(m1, m2, m3, m_null)
+```
+
+Check count-model fit, including overdispersion, before interpreting a Poisson model. If another count distribution is more appropriate, fit comparable candidate models using the same observations and framework.
+
+**Your candidate hypotheses**
+
+| Model | Biological hypothesis | Predictors |
+|:--|:--|:--|
+| M1 | | |
+| M2 | | |
+| M3 | | |
+| Null | No predictor effects | Intercept only |
+
+**Exercise questions**
+
+1. Why are these candidate hypotheses biologically plausible?
+
+   ______________________________________________________________________
+
+2. Which model is highest ranked by AIC?
+
+   ______________________________________________________________________
+
+3. Are there other models with appreciable relative support?
+
+   ______________________________________________________________________
+
+4. What does the null model's ranking suggest?
+
+   ______________________________________________________________________
+
+5. What parameter estimates and uncertainty should you examine before making a biological conclusion?
+
+   ______________________________________________________________________
+
+## C. Mixed-model reminder
+
+For model selection in mixed models, the lecture recommends selecting random-effects and fixed-effects structures separately.
+
+- When comparing models with different fixed effects, fit using maximum likelihood (ML), not REML.
+- In `lme4`, use `REML = FALSE` for fixed-effect model comparisons.
+- After selecting the fixed-effects structure, refit the selected model with REML for parameter estimation.
+- When comparing random-effects structures with fixed effects held constant, ML or REML can be used; REML is sometimes recommended.
+
+Write one sentence explaining why ML is used when comparing different fixed-effects structures:
+
+________________________________________________________________________
+
+________________________________________________________________________

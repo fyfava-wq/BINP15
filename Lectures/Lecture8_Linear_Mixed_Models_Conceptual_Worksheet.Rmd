@@ -1,0 +1,303 @@
+---
+title: "BIOS15 — Conceptual Worksheet 8"
+subtitle: "Linear mixed models: dependence, groups, and variance"
+author: ""
+date: ""
+output:
+  html_document:
+    toc: false
+    number_sections: false
+---
+
+**Name:** ____________________________________  
+**Date:** ____________________________________
+
+**Goal.** Recognize non-independent data, distinguish fixed from random effects, interpret variance components and random intercepts, and reason about hierarchical sampling structures.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+## 1. When observations are not independent
+
+Four individuals are each measured on four occasions.
+
+**a.** How many observations are shown? ________ How many independent individuals? ________
+
+**b.** Why would treating all 16 observations as independent replicates be problematic?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**c.** What is pseudoreplication in this example?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**d.** Which grouping variable could be included as a random effect? __________________
+
+## 2. Fixed effect or random effect?
+
+| Question | Possible role of site |
+|:--|:--|
+| Do these three named sites differ in mean growth? | We care about the specific site means. |
+| How much does growth vary among sites in this region? | Sites represent a sample from a broader population. |
+
+**a.** In which question would site more naturally be a fixed effect? ________ A random effect? ________
+
+**b.** Why can the same grouping variable be fixed in one analysis and random in another?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+## 3. Partitioning variation among and within groups
+
+**a.** Which dataset appears to have the larger among-group variance? ________
+
+**b.** Which appears to have the larger within-group variance? ________
+
+Proportion among groups:
+
+\[
+\frac{\sigma^2_{\mathrm{group}}}
+{\sigma^2_{\mathrm{group}}+\sigma^2_{\mathrm{residual}}}
+\]
+
+**c.** A model estimates \(\sigma^2_{\mathrm{group}}=6\) and \(\sigma^2_{\mathrm{residual}}=14\). What percentage of total variance is among groups? ________ %
+
+**d.** What does the remaining percentage represent in this simple two-level model?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**e.** Why do we add variances, rather than standard deviations, when partitioning total variance?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+## 4. What does a random intercept do?
+
+**a.** In a random-intercept model, what differs among the fitted lines?
+
+- ☐ Intercepts
+- ☐ Slopes
+- ☐ Both
+
+**b.** What is shared across groups? ______________________________________
+
+**c.** In biological terms, what does a large random-intercept variance mean?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**d.** How does including random intercepts help estimate the fixed-effect slope when observations are grouped?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+## 5. Read a mixed-model variance table
+
+| Source | Variance | SD |
+|:--|--:|--:|
+| Wetland (intercept) | 9.0 | 3.0 |
+| Residual | 4.0 | 2.0 |
+
+**a.** What does the wetland variance quantify?
+
+________________________________________________________________________
+
+**b.** What does the residual variance quantify?
+
+________________________________________________________________________
+
+**c.** Approximately what fraction of total variance is associated with differences among wetlands? ________
+
+**d.** A student says: “Wetland explains 3 units of variance because its SD is 3.” What is wrong with this statement?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+## 6. Marginal versus conditional R²
+
+A random-intercept regression gives \(R^2_{\mathrm{marginal}}=0.28\) and \(R^2_{\mathrm{conditional}}=0.74\).
+
+**a.** What part of the model is represented by marginal \(R^2\)?
+
+________________________________________________________________________
+
+**b.** What additional contribution is included in conditional \(R^2\)?
+
+________________________________________________________________________
+
+**c.** What does the large difference between 0.28 and 0.74 suggest biologically?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**d.** Does a high conditional \(R^2\) necessarily mean the fixed predictor has a strong effect?
+
+- ☐ Yes
+- ☐ No
+
+Explain:
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+## 7. Nested or crossed?
+
+**Design A:** Tadpoles are sampled from several ponds, and each tadpole belongs to only one pond.
+
+**Design B:** The same set of field plots is surveyed in each of several years.
+
+**a.** Which design illustrates a nested structure? ________
+
+**b.** Which illustrates crossed grouping factors? ________
+
+**c.** For Design A, what might “individual nested within pond” mean in terms of the data structure?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**d.** For Design B, why are plot and year crossed rather than nested?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**e.** Why can the residual variance be interpreted as “within individuals” in a simple nested repeated-measures design, but not necessarily as “within plots” when plot and year are crossed?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+## 8. Choose a model from the sampling design
+
+Researchers measure leaf nitrogen on 8 leaves from each of 6 trees in each of 5 forest stands. They want to estimate the effect of soil moisture on leaf nitrogen while accounting for the sampling structure.
+
+**a.** Identify the response variable. __________________
+
+**b.** Identify the fixed predictor of primary interest. __________________
+
+**c.** Which grouping levels create non-independence?
+
+________________________________________________________________________
+
+**d.** Sketch the hierarchy using arrows or indentation.
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+**e.** What could the variance components tell us biologically, beyond merely “correcting” the standard errors?
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+---
+
+## Optional R practice: fit and interpret a random-intercept model
+
+The lecture notes simulate observations from 10 groups. Each group has its own intercept, while the relationship between `x1` and `y` is positive.
+
+```{r simulate-grouped-data}
+set.seed(145)
+x1 <- rnorm(200, 10, 2)
+groupmeans <- rep(rnorm(10, 20, 4), each = 20)
+groupID <- as.factor(rep(paste0("Group", 1:10), each = 20))
+y <- 2 + 1.5 * x1 + groupmeans + rnorm(200, 0, 2)
+
+data <- data.frame(y, x1, groupID)
+
+plot(x1, y, col = as.numeric(groupID), las = 1)
+```
+
+### A. Compare a naïve linear model and a mixed model
+
+```{r fit-models, eval=FALSE}
+library(glmmTMB)
+
+# Naïve model: treats every row as independent
+m_lm <- lm(y ~ x1, data = data)
+
+# Mixed model: includes a random intercept for group
+m_lmm <- glmmTMB(y ~ x1 + (1 | groupID), data = data)
+
+summary(m_lm)
+summary(m_lmm)
+```
+
+**Questions**
+
+1. What is the estimated slope for `x1` in each model?
+
+   ______________________________________________________________________
+
+2. How do the standard errors compare?
+
+   ______________________________________________________________________
+
+3. Why is the mixed model more appropriate for this sampling design?
+
+   ______________________________________________________________________
+
+### B. Partition the variance
+
+```{r variance-components, eval=FALSE}
+VarCorr(m_lmm)
+
+VarAmongGroups <- attr(VarCorr(m_lmm)$cond$groupID, "stddev")^2
+VarWithinGroups <- attr(VarCorr(m_lmm)$cond, "sc")^2
+
+VarAmongGroups
+VarWithinGroups
+
+VarAmongGroups / (VarAmongGroups + VarWithinGroups) * 100
+```
+
+**Questions**
+
+1. What proportion of the total variance is among groups?
+
+   ______________________________________________________________________
+
+2. What proportion is residual/within groups?
+
+   ______________________________________________________________________
+
+3. What might this tell you about the biological sampling system?
+
+   ______________________________________________________________________
+
+### C. Marginal and conditional R²
+
+```{r mixed-model-r2, eval=FALSE}
+library(MuMIn)
+r.squaredGLMM(m_lmm)
+```
+
+Explain the difference between the two reported R² values:
+
+________________________________________________________________________
+
+________________________________________________________________________
+
+## Exit ticket
+
+Complete: **I would consider a mixed model when...**
+
+________________________________________________________________________
+
+________________________________________________________________________
