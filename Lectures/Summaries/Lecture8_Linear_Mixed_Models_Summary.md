@@ -9,18 +9,18 @@
 
 A linear model describes how a set of predictors relates to a response:
 
-\[
+```math
 y_i = \beta_0 + \sum_j \beta_j x_{ij} + \varepsilon_i,
 \qquad \varepsilon \sim N(0,\sigma^2)
-\]
+```
 
 The residuals are assumed to follow a normal distribution.
 
 A **linear mixed model (LMM)** extends the linear model by including both fixed and random effects:
 
-\[
+```math
 y = X\beta + Z\mu + \varepsilon
-\]
+```
 
 - **Fixed effects** are predictors for which we are interested in their effects on the response (for example, experimental treatments).
 - **Random effects** are grouping variables for which we are mainly interested in the variance among their levels, rather than estimating a separate mean effect for every level.
@@ -55,23 +55,23 @@ A random-effects model can partition variation among hierarchical levels.
 
 For a simple model with a random group intercept and residual variation:
 
-\[
+```math
 y_i = \beta_0 + u_{\mathrm{group}(i)} + \varepsilon_i
-\]
+```
 
 The total variance is partitioned into:
 
-\[
+```math
 \sigma^2_{\mathrm{total}} =
 \sigma^2_{\mathrm{group}}+\sigma^2_{\mathrm{residual}}
-\]
+```
 
 The proportion of variance among groups is:
 
-\[
+```math
 \frac{\sigma^2_{\mathrm{group}}}
 {\sigma^2_{\mathrm{group}}+\sigma^2_{\mathrm{residual}}}
-\]
+```
 
 The remaining proportion is residual (within-group) variance in this simple two-level model.
 
@@ -99,7 +99,7 @@ VarWithinGroups <- attr(VarCorr(m)$cond, "sc")^2
 VarAmongGroups / (VarAmongGroups + VarWithinGroups) * 100
 ```
 
-The notes discuss scaling variances by the squared trait mean to obtain squared coefficients of variation (\(CV^2\)), which retain the additivity of variance components while making them unitless.
+The notes discuss scaling variances by the squared trait mean to obtain squared coefficients of variation ($CV^2$), which retain the additivity of variance components while making them unitless.
 
 ## 5. Random-intercept models
 
@@ -118,19 +118,19 @@ The lecture explains that group-specific estimates are called **best linear unbi
 
 The notes also ask students to fit a naïve linear model to the same data and compare it with the mixed model.
 
-## 6. Marginal and conditional \(R^2\)
+## 6. Marginal and conditional $R^2$
 
 The `r.squaredGLMM()` function from **MuMIn** returns two measures:
 
-- **Marginal \(R^2\) (\(R^2_m\))**: variance explained by fixed effects only.
-- **Conditional \(R^2\) (\(R^2_c\))**: variance explained by fixed and random effects together.
+- **Marginal $R^2$ ($R^2_m$)**: variance explained by fixed effects only.
+- **Conditional $R^2$ ($R^2_c$)**: variance explained by fixed and random effects together.
 
 ```r
 library(MuMIn)
 r.squaredGLMM(m)
 ```
 
-A large difference between conditional and marginal \(R^2\) indicates that the random effects account for a substantial part of the explained variation. A high conditional \(R^2\) does not by itself mean that the fixed predictor has a strong effect.
+A large difference between conditional and marginal $R^2$ indicates that the random effects account for a substantial part of the explained variation. A high conditional $R^2$ does not by itself mean that the fixed predictor has a strong effect.
 
 ## 7. Nested and crossed random effects
 
@@ -238,7 +238,7 @@ The lecture compares a baseline model with a more complex model using AIC. The e
 - The choice between fixed and random effects depends on the research aim.
 - Variance components are additive; use variances, not standard deviations.
 - Random intercepts allow group-specific baselines while sharing fixed-effect slopes.
-- Marginal \(R^2\) describes fixed effects; conditional \(R^2\) describes fixed and random effects together.
+- Marginal $R^2$ describes fixed effects; conditional $R^2$ describes fixed and random effects together.
 - Nested and crossed random effects represent different sampling structures.
 - GLMMs allow non-Gaussian response distributions, including Poisson, binomial and negative binomial.
 - Polynomials, interactions and offsets should represent a biological hypothesis or a parameter of interest.

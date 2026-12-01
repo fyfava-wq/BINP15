@@ -13,22 +13,22 @@ A generalized linear model (GLM) extends the familiar linear model by allowing r
 
 A GLM connects the expected response to a linear predictor through a link function:
 
-\[
+```math
 \eta = \beta_0 + \sum_j \beta_j x_j
-\]
+```
 
-\[
+```math
 \mu = g^{-1}(\eta)
-\]
+```
 
 where:
 
-- \(\eta\) is the linear predictor.
-- \(\beta_0\) is the intercept.
-- \(\beta_j\) are model coefficients.
-- \(x_j\) are explanatory variables.
-- \(g\) is the link function.
-- \(\mu\) is the expected response.
+- $\eta$ is the linear predictor.
+- $\beta_0$ is the intercept.
+- $\beta_j$ are model coefficients.
+- $x_j$ are explanatory variables.
+- $g$ is the link function.
+- $\mu$ is the expected response.
 
 The error distribution and link function should be appropriate for the response data.
 
@@ -51,15 +51,15 @@ Count data describe the number of occurrences of something, for example:
 
 Counts are non-negative whole numbers (0, 1, 2, ...). They are often skewed, especially when the expected count is small.
 
-The Poisson distribution has one parameter, \(\lambda\), which determines both the mean and the variance:
+The Poisson distribution has one parameter, $\lambda$, which determines both the mean and the variance:
 
-\[
+```math
 E(X)=\lambda
 \qquad
 \operatorname{Var}(X)=\lambda
-\]
+```
 
-As \(\lambda\) increases, the distribution becomes less skewed and approaches a normal distribution. At low values of \(\lambda\), it is strongly right-skewed.
+As $\lambda$ increases, the distribution becomes less skewed and approaches a normal distribution. At low values of $\lambda$, it is strongly right-skewed.
 
 ### Why the Poisson assumption matters
 
@@ -69,27 +69,27 @@ The equality of mean and variance is an assumption of the Poisson distribution. 
 
 A GLM with Poisson errors is called a **Poisson regression**. It uses the natural logarithm as the link function and the exponential function as the inverse link:
 
-\[
+```math
 \log(\mu)=\eta
-\]
+```
 
-\[
+```math
 \mu=\exp(\eta)
-\]
+```
 
 For one continuous predictor:
 
-\[
+```math
 \log(\mu)=\beta_0+\beta_1x
-\]
+```
 
 or equivalently:
 
-\[
+```math
 \mu=\exp(\beta_0+\beta_1x)
-\]
+```
 
-The expected count \(\mu\) cannot be negative, because the exponential function is always positive. Observed counts can still be zero.
+The expected count $\mu$ cannot be negative, because the exponential function is always positive. Observed counts can still be zero.
 
 In R:
 
@@ -105,7 +105,7 @@ The response variable must contain whole-number counts.
 
 ### Linear on the link scale, curved on the response scale
 
-The relationship between \(x\) and \(\log(\mu)\) is linear. After applying the inverse link, the relationship between \(x\) and the expected count \(\mu\) is exponential and therefore curved.
+The relationship between $x$ and $\log(\mu)$ is linear. After applying the inverse link, the relationship between $x$ and the expected count $\mu$ is exponential and therefore curved.
 
 A positive slope produces an increasing expected count, but not a constant additive increase.
 
@@ -115,31 +115,31 @@ Poisson-regression coefficients are reported on the log scale.
 
 For:
 
-\[
+```math
 \log(\mu)=\beta_0+\beta_1x
-\]
+```
 
-a one-unit increase in \(x\) changes the log expected count by \(\beta_1\).
+a one-unit increase in $x$ changes the log expected count by $\beta_1$.
 
 Exponentiating the slope gives the multiplicative change in expected count:
 
-\[
+```math
 \exp(\beta_1)
-\]
+```
 
 The proportional change is:
 
-\[
+```math
 \left[\exp(\beta_1)-1\right]\times 100\%
-\]
+```
 
-For example, if \(\beta_1=0.17\):
+For example, if $\beta_1=0.17$:
 
-\[
+```math
 \exp(0.17)\approx 1.185
-\]
+```
 
-The expected count is multiplied by approximately 1.185, corresponding to an increase of about 18.5% per one-unit increase in \(x\).
+The expected count is multiplied by approximately 1.185, corresponding to an increase of about 18.5% per one-unit increase in $x$.
 
 This is a proportional effect, not a constant additive increase. The absolute increase depends on the starting expected count.
 
@@ -147,23 +147,23 @@ This is a proportional effect, not a constant additive increase. The absolute in
 
 For:
 
-\[
+```math
 \log(\mu)=0.4+0.20x
-\]
+```
 
-a one-unit increase in \(x\) multiplies the expected count by:
+a one-unit increase in $x$ multiplies the expected count by:
 
-\[
+```math
 \exp(0.20)\approx 1.22
-\]
+```
 
-This is approximately a 22% increase in expected count per unit increase in \(x\).
+This is approximately a 22% increase in expected count per unit increase in $x$.
 
 ## 5. Model fit and deviance
 
 The deviance measures how far the fitted model is from a saturated (perfectly fitting) model. It can be used when evaluating model fit and comparing models.
 
-The lecture notes that ordinary Gaussian \(R^2\) is not valid for Poisson regression. There are different pseudo-\(R^2\) measures, but they are not all defined in the same way.
+The lecture notes that ordinary Gaussian $R^2$ is not valid for Poisson regression. There are different pseudo-$R^2$ measures, but they are not all defined in the same way.
 
 For a Poisson GLM, the summary output includes:
 
@@ -182,9 +182,9 @@ Biological count data may be overdispersed because individuals or events are clu
 
 The lecture suggests checking whether the residual deviance is much higher than the residual degrees of freedom:
 
-\[
+```math
 \frac{\text{Residual deviance}}{\text{Residual degrees of freedom}}
-\]
+```
 
 A ratio substantially greater than one can indicate overdispersion. This is a diagnostic indication, not a universal formal cutoff.
 
@@ -196,11 +196,11 @@ When count data are overdispersed relative to the Poisson assumption, the course
 
 It retains the log link but allows the variance to increase more rapidly than the mean. In the parameterisation discussed by O’Hara and Kotze (2010):
 
-\[
+```math
 \operatorname{Var}(Y)=\mu+\frac{\mu^2}{h}
-\]
+```
 
-where \(h\) is an additional dispersion parameter. This allows variance to exceed the mean.
+where $h$ is an additional dispersion parameter. This allows variance to exceed the mean.
 
 The Poisson model is a special limiting case as the extra dispersion diminishes.
 
@@ -215,9 +215,9 @@ summary(m_nb)
 
 The negative-binomial model uses a log link by default. Therefore, the slope is interpreted in the same multiplicative way as a Poisson-regression slope:
 
-\[
+```math
 \exp(\beta_1)
-\]
+```
 
 The key difference is the assumed relationship between the mean and variance, not the basic interpretation of the log-scale slope.
 
@@ -236,7 +236,7 @@ O’Hara and Kotze (2010) argue that count data should generally be modelled wit
 
 Problems with log-transforming counts include:
 
-- \(\log(0)\) is undefined.
+- $\log(0)$ is undefined.
 - Adding a constant (often 1) to every count before transformation is arbitrary and can affect the model.
 - Transformations can perform poorly, particularly when mean counts are low and variation is high.
 - Models fitted to transformed data can produce impossible predictions, such as negative counts.

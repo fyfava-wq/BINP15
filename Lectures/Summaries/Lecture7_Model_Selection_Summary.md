@@ -16,11 +16,11 @@ A useful intermediate strategy is to formulate candidate models in advance, ofte
 
 Information criteria balance goodness of fit against model complexity. AIC is:
 
-\[
+```math
 \mathrm{AIC}=-2\ln(\hat L)+2k
-\]
+```
 
-where \(\hat L\) is the maximized likelihood and \(k\) is the number of free parameters. Lower AIC means higher rank among the candidate models considered.
+where $\hat L$ is the maximized likelihood and $k$ is the number of free parameters. Lower AIC means higher rank among the candidate models considered.
 
 A more complex model often has a better raw fit, but the additional parameter penalty means it will not necessarily have a lower AIC. An added predictor must improve the likelihood enough to compensate for the penalty.
 
@@ -36,16 +36,16 @@ AIC cannot discover an important hypothesis that is absent from the candidate se
 
 The difference from the minimum AIC is:
 
-\[
+```math
 \Delta_i=\mathrm{AIC}_i-\mathrm{AIC}_{\min}
-\]
+```
 
 The best-ranked model has delta AIC of zero. Akaike weights quantify relative support within the candidate set:
 
-\[
+```math
 w_i=\frac{\exp(-\frac{1}{2}\Delta_i)}
 {\sum_{r=1}^{R}\exp(-\frac{1}{2}\Delta_r)}
-\]
+```
 
 Weights sum to 1. They are not probabilities that the models are true; they describe relative support within the specific candidate set. The lecture discusses a traditional rule of thumb around a 2-unit AIC difference, but cautions against treating this as a significance threshold.
 
@@ -53,11 +53,11 @@ Weights sum to 1. They are not probabilities that the models are true; they desc
 
 For smaller datasets, standard AIC can favour overly complex models. The finite-sample corrected criterion is:
 
-\[
+```math
 \mathrm{AICc}=\mathrm{AIC}+\frac{2k(k+1)}{n-k-1}
-\]
+```
 
-where \(n\) is sample size and \(k\) is the number of estimated parameters. The lecture's rule of thumb is to use AICc when \(n/k<40\), i.e. fewer than 40 data points per estimated parameter.
+where $n$ is sample size and $k$ is the number of estimated parameters. The lecture's rule of thumb is to use AICc when $n/k<40$, i.e. fewer than 40 data points per estimated parameter.
 
 ## 6. Reproducing the lecture's AIC example in R
 
@@ -129,11 +129,11 @@ A report should explain why model selection is appropriate, describe the biologi
 ## Key takeaways
 
 - Confirmatory analyses generally use a predefined model; exploratory analyses may compare candidate models.
-- AIC trades fit against complexity: \(\mathrm{AIC}=-2\ln(\hat L)+2k\).
+- AIC trades fit against complexity: $\mathrm{AIC}=-2\ln(\hat L)+2k$.
 - Lower AIC means higher rank within the candidate set.
 - Delta AIC measures distance from the minimum; weights describe relative support within the candidate set.
 - Compare models fitted to the same observations.
-- Consider AICc when \(n/k<40\).
+- Consider AICc when $n/k<40$.
 - Candidate models must be biologically motivated and interpretable.
 - For fixed-effect comparisons in mixed models, use ML; refit the selected model with REML for parameter estimation.
 

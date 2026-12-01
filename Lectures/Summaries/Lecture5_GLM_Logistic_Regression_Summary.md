@@ -18,49 +18,49 @@ A GLM has two central components:
 
 The linear predictor is commonly written as:
 
-\[
+```math
 \eta = \beta_0 + \sum_j \beta_j x_j
-\]
+```
 
 The expected response is connected to the linear predictor through:
 
-\[
+```math
 g(\mu) = \eta
 \qquad\text{or equivalently}\qquad
 \mu = g^{-1}(\eta)
-\]
+```
 
 The distribution and link function are chosen to suit the response data. The course introduces binomial errors for binary/proportional data and Poisson or negative-binomial errors for count data.
 
 ## 2. Binomial data
 
-The binomial distribution describes the number of successes in a set of \(n\) Bernoulli trials. Each trial has two possible outcomes:
+The binomial distribution describes the number of successes in a set of $n$ Bernoulli trials. Each trial has two possible outcomes:
 
 - Success, coded as 1.
 - Failure, coded as 0.
 
 The binomial distribution is described by:
 
-- \(n\): number of trials.
-- \(p\): probability of success.
+- $n$: number of trials.
+- $p$: probability of success.
 
 For the number of successes, the expected value and variance are:
 
-\[
+```math
 E(X)=np
 \qquad
 \mathrm{Var}(X)=np(1-p)
-\]
+```
 
-For the observed proportion \(\hat p=X/n\):
+For the observed proportion $\hat p=X/n$:
 
-\[
+```math
 E(\hat p)=p
 \qquad
 \mathrm{Var}(\hat p)=\frac{p(1-p)}{n}
-\]
+```
 
-The variance depends on the probability and the number of trials. It is largest around \(p=0.5\), and smaller near 0 and 1. Therefore, proportional/binomial data do not generally meet the constant-variance assumption of an ordinary Gaussian linear model.
+The variance depends on the probability and the number of trials. It is largest around $p=0.5$, and smaller near 0 and 1. Therefore, proportional/binomial data do not generally meet the constant-variance assumption of an ordinary Gaussian linear model.
 
 The number of trials matters: an observed proportion of 0.8 based on 50 trials contains more information than 0.8 based on only a few trials.
 
@@ -68,28 +68,28 @@ The number of trials matters: an observed proportion of 0.8 based on 50 trials c
 
 The **logit** (log odds) transformation is:
 
-\[
+```math
 \mathrm{logit}(p)=\log\left(\frac{p}{1-p}\right)
-\]
+```
 
 It transforms probabilities between 0 and 1 to values spanning the whole real line.
 
 The inverse-logit transforms a linear predictor back to a probability:
 
-\[
+```math
 p=\mathrm{logit}^{-1}(\eta)
 =\frac{1}{1+\exp(-\eta)}
-\]
+```
 
 Useful reference points:
 
-| Linear predictor \(\eta\) | Probability \(p\) |
+| Linear predictor $\eta$ | Probability $p$ |
 |---:|---:|
 | Very negative | Approaches 0 |
 | 0 | 0.5 |
 | Very positive | Approaches 1 |
 
-The logistic curve is S-shaped. It is steepest around \(p=0.5\) and flattens near 0 and 1.
+The logistic curve is S-shaped. It is steepest around $p=0.5$ and flattens near 0 and 1.
 
 ```r
 logit <- function(p) log(p / (1 - p))
@@ -106,9 +106,9 @@ Logistic regression is a GLM with **binomial errors** and usually the **logit li
 
 For one continuous predictor:
 
-\[
+```math
 \mathrm{logit}(p)=\beta_0+\beta_1x
-\]
+```
 
 The model is linear on the log-odds scale, not on the probability scale.
 
@@ -125,20 +125,20 @@ For individual binary observations, `y` contains 0s and 1s.
 
 The coefficients returned by `summary()` are on the **link (logit) scale**.
 
-- \(\beta_0\) is the log odds when \(x=0\).
-- \(\beta_1\) is the change in log odds for a one-unit increase in \(x\).
-- A positive \(\beta_1\) means that increasing \(x\) increases the odds, and therefore the probability, of success.
-- A negative \(\beta_1\) means that increasing \(x\) decreases the odds and probability of success.
+- $\beta_0$ is the log odds when $x=0$.
+- $\beta_1$ is the change in log odds for a one-unit increase in $x$.
+- A positive $\beta_1$ means that increasing $x$ increases the odds, and therefore the probability, of success.
+- A negative $\beta_1$ means that increasing $x$ decreases the odds and probability of success.
 
 The coefficient is not a constant change in probability. Because the inverse-logit is nonlinear, the same change in log odds can correspond to different absolute probability changes depending on the starting probability.
 
 Exponentiating a coefficient gives an odds ratio:
 
-\[
+```math
 \exp(\beta_1)
-\]
+```
 
-For a one-unit increase in \(x\), the odds are multiplied by \(\exp(\beta_1)\).
+For a one-unit increase in $x$, the odds are multiplied by $\exp(\beta_1)$.
 
 ### Back-transforming predictions
 
@@ -165,13 +165,13 @@ pred <- predict(m, newdata = new_data, type = "response")
 
 ### Predictor value corresponding to a probability of 0.5
 
-A log odds of zero corresponds to \(p=0.5\). For a one-predictor model:
+A log odds of zero corresponds to $p=0.5$. For a one-predictor model:
 
-\[
+```math
 0=\beta_0+\beta_1x
 \qquad\Longrightarrow\qquad
 x=-\frac{\beta_0}{\beta_1}
-\]
+```
 
 This value can be a useful biological benchmark. In toxicology, for example, the dose corresponding to a 50% probability of death is called the LD50.
 
@@ -183,13 +183,13 @@ For 100 similar individuals with predicted probability 0.70, approximately 70 su
 
 ## 6. Model fit and discrimination
 
-The ordinary \(R^2\) from Gaussian linear regression is not directly provided or automatically appropriate for logistic regression. Logistic regression is fitted using likelihood, and its response distribution and variance structure differ from Gaussian least squares.
+The ordinary $R^2$ from Gaussian linear regression is not directly provided or automatically appropriate for logistic regression. Logistic regression is fitted using likelihood, and its response distribution and variance structure differ from Gaussian least squares.
 
 The course chapter introduces two approaches:
 
-### Pseudo-\(R^2\)
+### Pseudo-$R^2$
 
-Several pseudo-\(R^2\) measures compare the fitted model with a null model (typically an intercept-only model). Different definitions can give different values, so state which measure is being reported.
+Several pseudo-$R^2$ measures compare the fitted model with a null model (typically an intercept-only model). Different definitions can give different values, so state which measure is being reported.
 
 The course demonstrates `r.squaredGLMM()` from the `MuMIn` package:
 
@@ -200,11 +200,11 @@ r.squaredGLMM(m)
 
 ### Tjur's coefficient of discrimination
 
-Tjur's \(D\) compares the mean predicted probability for observations that were actually successes (1s) with the mean predicted probability for observations that were failures (0s):
+Tjur's $D$ compares the mean predicted probability for observations that were actually successes (1s) with the mean predicted probability for observations that were failures (0s):
 
-\[
+```math
 D=\overline{\hat p}_{\,y=1}-\overline{\hat p}_{\,y=0}
-\]
+```
 
 A value near zero indicates little separation between the two groups. Larger values indicate better discrimination.
 
@@ -338,19 +338,19 @@ The exercise asks for the after-ripening duration corresponding to an expected g
 
 The course chapter also introduces count responses. Count data are often skewed, and their variance often increases with their mean.
 
-The Poisson distribution has one parameter, \(\lambda\), with:
+The Poisson distribution has one parameter, $\lambda$, with:
 
-\[
+```math
 E(X)=\lambda
 \qquad
 \mathrm{Var}(X)=\lambda
-\]
+```
 
 A Poisson GLM commonly uses a log link:
 
-\[
+```math
 \log(\lambda)=\beta_0+\beta_1x
-\]
+```
 
 In R:
 
@@ -359,7 +359,7 @@ m_pois <- glm(y ~ x, family = "poisson", data = df)
 summary(m_pois)
 ```
 
-The coefficients are on the log scale. A one-unit increase in \(x\) changes the expected count multiplicatively by \(\exp(\beta_1)\).
+The coefficients are on the log scale. A one-unit increase in $x$ changes the expected count multiplicatively by $\exp(\beta_1)$.
 
 To obtain fitted values on the response scale:
 
@@ -376,9 +376,9 @@ The Poisson distribution assumes that the mean and variance are equal. Real coun
 
 The course suggests checking the ratio:
 
-\[
+```math
 \frac{\text{Residual deviance}}{\text{Residual degrees of freedom}}
-\]
+```
 
 A value substantially greater than one can indicate overdispersion. When overdispersion is serious, standard Poisson model estimates and standard errors may not be reliable.
 
@@ -448,7 +448,7 @@ MASS::glm.nb(count ~ x, data = df)
 - Logistic-regression coefficients describe changes in log odds, not constant changes in probability.
 - Back-transformed predicted probabilities are often easier to communicate biologically.
 - The number of trials matters when modelling observed proportions.
-- Ordinary Gaussian \(R^2\) is not directly applicable; pseudo-\(R^2\) and Tjur's \(D\) are possible model-performance summaries.
+- Ordinary Gaussian $R^2$ is not directly applicable; pseudo-$R^2$ and Tjur's $D$ are possible model-performance summaries.
 - Check for overdispersion in binomial and count models.
 - Poisson regression is used for counts; negative-binomial regression can accommodate overdispersion.
 - Warton and Hui (2011) recommend logistic regression rather than arcsine-transformed linear models for binomial data.
